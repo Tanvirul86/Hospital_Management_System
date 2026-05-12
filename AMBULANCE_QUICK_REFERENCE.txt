@@ -1,0 +1,325 @@
+# 🚑 AMBULANCE SERVICE - QUICK REFERENCE CARD
+
+## 🚀 3-STEP QUICK START
+
+### Step 1: Setup Database (1 minute)
+```
+Run: database.sql in MySQL
+Result: 3 new tables + sample data
+```
+
+### Step 2: Add Fleet Data (2 minutes)
+```
+Visit: http://localhost/Hospital/ambulance_setup.php
+Click: "Add Sample Ambulances"
+Click: "Add Sample Drivers"
+```
+
+### Step 3: Start Testing (2 minutes)
+```
+Patient: Login → Ambulance tab → Request
+Admin: Login → Ambulance tab → Assign
+```
+
+---
+
+## 👤 PATIENT WORKFLOW
+
+### Request Ambulance
+```
+1. Dashboard → "🚑 Ambulance" tab
+2. Click "Request Ambulance"
+3. Select Priority: Normal 🟢 / Urgent 🟠 / Emergency 🔴
+4. Enter Pickup Location
+5. Enter Destination
+6. Enter Reason
+7. Submit ✓
+```
+
+### View Status
+```
+1. Dashboard → "🚑 Ambulance" tab
+2. See your requests in table
+3. Status shows: Requested → Assigned → Dispatched → In_Transit → Arrived → Completed
+```
+
+### Cancel Request
+```
+1. Dashboard → "🚑 Ambulance" tab
+2. Find your request
+3. Click "Cancel" (only works for pending/active)
+4. Confirm cancellation
+```
+
+---
+
+## 👨‍💼 ADMIN WORKFLOW
+
+### View All Requests
+```
+1. Dashboard → "🚑 Ambulance" tab
+2. See "Active Ambulance Requests" table
+3. Sorted by Priority: Emergency → Urgent → Normal
+```
+
+### Assign Ambulance
+```
+1. Find request with status "Requested"
+2. Click "Assign" button
+3. Select Ambulance from dropdown
+4. Select Driver from dropdown
+5. Click "Assign & Dispatch"
+6. See status change to "Assigned"
+```
+
+### Update Status
+```
+1. Find assigned request
+2. See dropdown menu
+3. Choose: Dispatched → In_Transit → Arrived → Completed
+4. Status updates in real-time
+```
+
+### Manage Fleet
+```
+Add Ambulance:
+  → Click "Add Ambulance" → Fill form → Submit
+
+Add Driver:
+  → Click "Add Driver" → Fill form → Submit
+
+Delete Ambulance:
+  → Click "Delete" in ambulance row
+
+Delete Driver:
+  → Click "Delete" in driver row
+```
+
+---
+
+## 📊 STATUS REFERENCE
+
+| Status | Color | Meaning |
+|--------|-------|---------|
+| Requested | 🟡 | Waiting for admin to assign |
+| Assigned | 🔵 | Ambulance assigned, waiting to dispatch |
+| Dispatched | 🟣 | On the way to patient |
+| In_Transit | 🔷 | Picked up patient, heading to destination |
+| Arrived | 🟢 | Reached destination |
+| Completed | ⚫ | Service finished, ambulance free |
+| Cancelled | ❌ | Request cancelled |
+
+---
+
+## 🔐 LOGIN CREDENTIALS
+
+### Admin
+```
+Email: admin@hospital.com
+Password: admin123
+Role: Full ambulance access
+```
+
+### Patient
+```
+Self-register OR use existing patient account
+Role: Can request & manage own ambulances
+```
+
+---
+
+## 📱 SAMPLE DATA
+
+### Ambulances Ready to Use
+```
+AMB-001 (DH-01-AB-0001) - Available
+AMB-002 (DH-01-AB-0002) - Available  
+AMB-003 (DH-01-AB-0003) - Available
+```
+
+### Drivers Ready to Assign
+```
+Ahmed Khan    - 01712345678
+Karim Hassan  - 01812345678
+Fatima Ali    - 01912345678
+Rashed Ahmad  - 01612345678
+```
+
+---
+
+## 🔗 USEFUL LINKS
+
+```
+Setup Tool:    http://localhost/Hospital/ambulance_setup.php
+Main Login:    http://localhost/Hospital/login.php
+Admin Panel:   http://localhost/Hospital/dashboard_admin.php
+Patient Panel: http://localhost/Hospital/dashboard_patient.php
+Docs:          See AMBULANCE_GUIDE.md
+Testing:       See AMBULANCE_TESTING_CHECKLIST.md
+```
+
+---
+
+## 🛠️ DATABASE QUERIES
+
+### Check Ambulances
+```sql
+SELECT * FROM ambulance WHERE status='Available';
+```
+
+### Check Drivers
+```sql
+SELECT * FROM ambulance_driver WHERE is_available=1;
+```
+
+### View All Requests
+```sql
+SELECT * FROM ambulance_request ORDER BY created_at DESC;
+```
+
+### Check Specific Patient's Requests
+```sql
+SELECT * FROM ambulance_request WHERE patient_id=[id];
+```
+
+### See Request Details with Names
+```sql
+SELECT 
+  ar.id,
+  p.name as patient,
+  a.ambulance_number,
+  ad.name as driver,
+  ar.status,
+  ar.priority
+FROM ambulance_request ar
+LEFT JOIN patient p ON ar.patient_id = p.user_id
+LEFT JOIN ambulance a ON ar.ambulance_id = a.id
+LEFT JOIN ambulance_driver ad ON ar.driver_id = ad.id;
+```
+
+---
+
+## 🐛 COMMON PROBLEMS & FIXES
+
+### No Ambulances?
+```
+Fix: Go to ambulance_setup.php → Add Sample Ambulances
+```
+
+### No Drivers?
+```
+Fix: Go to ambulance_setup.php → Add Sample Drivers
+```
+
+### Can't Request Ambulance?
+```
+Fix: Make sure you're logged in as patient
+     Check browser console for errors
+     Reload page
+```
+
+### Assign Button Not Showing?
+```
+Fix: Page needs refresh to show new requests
+     Make sure status is 'Requested'
+     Check you're logged in as admin
+```
+
+### Ambulance Still Shows Available After Assign?
+```
+Fix: Reload page to see updated status
+     Check database directly
+```
+
+---
+
+## ✨ FILE SUMMARY
+
+### Created Files (3)
+```
+✓ api/ambulances.php (Main API)
+✓ api/ambulance_management.php (Management API)
+✓ ambulance_setup.php (Setup Tool)
+```
+
+### Modified Files (2)
+```
+✓ database.sql (Added tables + data)
+✓ dashboard_patient.php (Added Ambulance tab)
+✓ dashboard_admin.php (Added Ambulance panel)
+```
+
+### Documentation (4)
+```
+✓ AMBULANCE_GUIDE.md (Complete guide)
+✓ AMBULANCE_TESTING_CHECKLIST.md (Testing steps)
+✓ AMBULANCE_IMPLEMENTATION_SUMMARY.md (Details)
+✓ verify_ambulance_setup.sh (Verification script)
+```
+
+---
+
+## 🎯 QUICK TESTS
+
+### Test 1: Patient Request
+```
+1. Login as patient
+2. Request ambulance with Emergency priority
+3. Verify appears in your ambulance tab
+✓ PASS
+```
+
+### Test 2: Admin Assignment
+```
+1. Login as admin
+2. See the emergency request
+3. Assign ambulance & driver
+4. See status change to "Assigned"
+✓ PASS
+```
+
+### Test 3: Status Update
+```
+1. As admin, update status
+2. Watch status change
+3. See driver info in patient view
+4. Complete the request
+✓ PASS
+```
+
+---
+
+## 📞 NEED HELP?
+
+### Check These First
+1. AMBULANCE_GUIDE.md - Technical details
+2. AMBULANCE_TESTING_CHECKLIST.md - Step-by-step
+3. Browser console - JavaScript errors
+4. MySQL - Database queries
+
+### Verify Setup
+```bash
+bash verify_ambulance_setup.sh
+```
+
+---
+
+## ✅ READY CHECKLIST
+
+Before going live:
+- [ ] Database created ✓
+- [ ] Sample data added ✓
+- [ ] Tested as patient ✓
+- [ ] Tested as admin ✓
+- [ ] Status updates work ✓
+- [ ] Ambulance status updates ✓
+- [ ] Notifications appear ✓
+
+All checked? **YOU'RE READY!** 🚀
+
+---
+
+**Print This Card** 📋
+Keep for quick reference while testing!
+
+🚑 Ambulance Service - READY FOR PRODUCTION ✨
