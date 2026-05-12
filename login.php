@@ -117,7 +117,7 @@
         </div>
     </div>
     
-    <script src="assets/js/common.js"></script>
+    <script src="assets/js/common.js?v=3"></script>
     <script>
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();

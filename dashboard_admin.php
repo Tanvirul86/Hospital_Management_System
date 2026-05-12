@@ -58,6 +58,7 @@
                 <button class="tab" onclick="showTab('shops')">🏪 Shops</button>
                 <button class="tab" onclick="showTab('inventory')">💊 Inventory</button>
                 <button class="tab" onclick="showTab('labreports')">📄 Lab Reports</button>
+                <button class="tab" onclick="showTab('ambulance')">🚑 Ambulance</button>
             </div>
 
             <!-- Doctors Tab -->
@@ -120,6 +121,37 @@
                 </div>
                 <div id="labReportsList">Loading...</div>
             </div>
+
+            <!-- Ambulance Tab -->
+            <div id="ambulance-tab" class="tab-content">
+                <div class="d-flex justify-between align-center mb-2">
+                    <h3>🚑 Ambulance Management</h3>
+                </div>
+                
+                <!-- Ambulance Requests Section -->
+                <div style="margin-bottom: 2rem;">
+                    <h4 style="margin-bottom: 1rem; color: #065f46;">📋 Active Ambulance Requests</h4>
+                    <div id="ambulanceRequestsList">Loading...</div>
+                </div>
+
+                <!-- Ambulances Section -->
+                <div style="margin-bottom: 2rem;">
+                    <div class="d-flex justify-between align-center mb-2">
+                        <h4 style="margin-bottom: 0; color: #065f46;">🚗 Fleet Management</h4>
+                        <button onclick="openModal('addAmbulanceModal')" class="btn btn-primary btn-small">Add Ambulance</button>
+                    </div>
+                    <div id="ambulancesList">Loading...</div>
+                </div>
+
+                <!-- Drivers Section -->
+                <div>
+                    <div class="d-flex justify-between align-center mb-2">
+                        <h4 style="margin-bottom: 0; color: #065f46;">👨‍💼 Driver Management</h4>
+                        <button onclick="openModal('addDriverModal')" class="btn btn-primary btn-small">Add Driver</button>
+                    </div>
+                    <div id="driversList">Loading...</div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -174,7 +206,7 @@
                         <input type="number" id="invStock" min="0" required>
                     </div>
                     <div class="form-group">
-                        <label for="invPrice">Price (₹) *</label>
+                        <label for="invPrice">Price (৳) *</label>
                         <input type="number" id="invPrice" step="0.01" min="0" required>
                     </div>
                 </div>
@@ -210,6 +242,96 @@
                     <textarea id="reportNotes"></textarea>
                 </div>
                 <button type="submit" class="btn btn-primary">Upload Report</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Ambulance Modal -->
+    <div id="addAmbulanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🚑 Add Ambulance</h2>
+                <button class="modal-close" onclick="closeModal('addAmbulanceModal')">&times;</button>
+            </div>
+            <form id="addAmbulanceForm">
+                <div class="form-group">
+                    <label for="ambulanceNumber">Ambulance Number *</label>
+                    <input type="text" id="ambulanceNumber" placeholder="e.g., AMB-001" required>
+                </div>
+                <div class="form-group">
+                    <label for="registrationNumber">Registration Number *</label>
+                    <input type="text" id="registrationNumber" placeholder="e.g., DH-01-AB-1234" required>
+                </div>
+                <div class="form-group">
+                    <label for="ambulanceCapacity">Capacity (number of patients) *</label>
+                    <input type="number" id="ambulanceCapacity" min="1" value="2" required>
+                </div>
+                <div class="form-group">
+                    <label for="ambulanceEquipment">Equipment Available</label>
+                    <textarea id="ambulanceEquipment" placeholder="e.g., Oxygen, Stretcher, First Aid Kit, Defibrillator"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="ambulanceNotes">Notes</label>
+                    <textarea id="ambulanceNotes" placeholder="Additional information..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Add Ambulance</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Driver Modal -->
+    <div id="addDriverModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👨‍💼 Add Driver</h2>
+                <button class="modal-close" onclick="closeModal('addDriverModal')">&times;</button>
+            </div>
+            <form id="addDriverForm">
+                <div class="form-group">
+                    <label for="driverName">Driver Name *</label>
+                    <input type="text" id="driverName" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverPhone">Phone Number *</label>
+                    <input type="tel" id="driverPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="licenseNumber">License Number *</label>
+                    <input type="text" id="licenseNumber" placeholder="e.g., DL0012345" required>
+                </div>
+                <div class="form-group">
+                    <label for="assignedAmbulance">Assign to Ambulance</label>
+                    <select id="assignedAmbulance">
+                        <option value="">Select ambulance...</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Add Driver</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assign Ambulance Modal -->
+    <div id="assignAmbulanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🚑 Assign Ambulance</h2>
+                <button class="modal-close" onclick="closeModal('assignAmbulanceModal')">&times;</button>
+            </div>
+            <form id="assignAmbulanceForm">
+                <div class="form-group">
+                    <label for="assignAmbulanceId">Select Ambulance *</label>
+                    <select id="assignAmbulanceId" required onchange="loadAvailableDrivers()">
+                        <option value="">Loading ambulances...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="assignDriverId">Select Driver *</label>
+                    <select id="assignDriverId" required>
+                        <option value="">Select ambulance first...</option>
+                    </select>
+                </div>
+                <input type="hidden" id="assignRequestId">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Assign & Dispatch</button>
             </form>
         </div>
     </div>
@@ -259,7 +381,8 @@
                 loadDoctors(),
                 loadPatients(),
                 loadShops(),
-                loadLabReports()
+                loadLabReports(),
+                loadAmbulanceData()
             ]);
         }
 
@@ -680,6 +803,333 @@
             
             event.target.classList.add('active');
             document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // ========== AMBULANCE FUNCTIONS ==========
+        async function loadAmbulanceData() {
+            await Promise.all([
+                loadAmbulanceRequests(),
+                loadAmbulances(),
+                loadDrivers(),
+                loadAmbulancesForModal(),
+                loadDriversForModal(),
+                populateAmbulanceSelectForDriver()
+            ]);
+        }
+
+        async function loadAmbulanceRequests() {
+            const result = await API.get('/ambulances.php');
+            const list = document.getElementById('ambulanceRequestsList');
+            
+            if (!result.success || !result.data || result.data.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-light);">No ambulance requests at the moment.</p>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>Status</th><th>Priority</th><th>Patient</th><th>Pickup</th><th>Destination</th><th>Requested</th><th>Actions</th></tr></thead><tbody>';
+            
+            result.data.forEach(req => {
+                const statusColor = getStatusColor(req.status);
+                const priorityEmoji = getPriorityEmoji(req.priority);
+                const requestedTime = formatDate(req.created_at);
+                
+                let actionButton = '';
+                if (req.status === 'Requested') {
+                    actionButton = `<button onclick="openAssignModal(${req.id})" class="btn btn-small btn-primary">Assign</button>`;
+                } else if (req.status === 'Assigned' || req.status === 'Dispatched' || req.status === 'In_Transit' || req.status === 'Arrived') {
+                    actionButton = `
+                        <select onchange="updateAmbulanceStatus(${req.id}, this.value)" style="padding: 0.25rem; font-size: 0.85rem;">
+                            <option value="">Update...</option>
+                            <option value="Dispatched">Dispatched</option>
+                            <option value="In_Transit">In Transit</option>
+                            <option value="Arrived">Arrived</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    `;
+                } else {
+                    actionButton = `<span style="color: var(--text-light);">-</span>`;
+                }
+                
+                html += `
+                    <tr>
+                        <td><span style="background: ${statusColor}; padding: 0.25rem 0.75rem; border-radius: 20px; color: white; font-size: 0.85rem; font-weight: 600;">${req.status}</span></td>
+                        <td>${priorityEmoji} ${req.priority}</td>
+                        <td>${sanitizeHTML(req.patient_name || 'N/A')}</td>
+                        <td>${sanitizeHTML(req.pickup_location)}</td>
+                        <td>${sanitizeHTML(req.destination_location)}</td>
+                        <td>${requestedTime}</td>
+                        <td>${actionButton}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            list.innerHTML = html;
+        }
+
+        async function loadAmbulances() {
+            const result = await API.get('/ambulance_management.php?action=list_ambulances');
+            const list = document.getElementById('ambulancesList');
+            
+            if (!result.success || !result.data || result.data.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-light);">No ambulances added yet. <button onclick="openModal(\'addAmbulanceModal\')" class="btn btn-small btn-primary">Add one now</button></p>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>Number</th><th>Registration</th><th>Status</th><th>Capacity</th><th>Drivers</th><th>Actions</th></tr></thead><tbody>';
+            
+            result.data.forEach(amb => {
+                const statusColor = amb.status === 'Available' ? '#10b981' : amb.status === 'Busy' ? '#f59e0b' : '#ef4444';
+                html += `
+                    <tr>
+                        <td><strong>${sanitizeHTML(amb.ambulance_number)}</strong></td>
+                        <td>${sanitizeHTML(amb.registration_number)}</td>
+                        <td><span style="background: ${statusColor}; padding: 0.25rem 0.75rem; border-radius: 20px; color: white; font-size: 0.85rem;">${amb.status}</span></td>
+                        <td>${amb.capacity} patients</td>
+                        <td>${amb.drivers_count} driver(s)</td>
+                        <td><button onclick="deleteAmbulance(${amb.id})" class="btn btn-small btn-danger">Delete</button></td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            list.innerHTML = html;
+        }
+
+        async function loadDrivers() {
+            const result = await API.get('/ambulance_management.php?action=list_drivers');
+            const list = document.getElementById('driversList');
+            
+            if (!result.success || !result.data || result.data.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-light);">No drivers added yet. <button onclick="openModal(\'addDriverModal\')" class="btn btn-small btn-primary">Add one now</button></p>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>Name</th><th>Phone</th><th>License</th><th>Assigned Ambulance</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+            
+            result.data.forEach(drv => {
+                const statusBg = drv.is_available ? '#10b981' : '#ef4444';
+                const ambulance = drv.ambulance_number ? `${drv.ambulance_number} (${drv.registration_number})` : '<em style="color: var(--text-light);">Not assigned</em>';
+                
+                html += `
+                    <tr>
+                        <td><strong>${sanitizeHTML(drv.name)}</strong></td>
+                        <td>${sanitizeHTML(drv.phone)}</td>
+                        <td>${sanitizeHTML(drv.license_number)}</td>
+                        <td>${ambulance}</td>
+                        <td><span style="background: ${statusBg}; padding: 0.25rem 0.75rem; border-radius: 20px; color: white; font-size: 0.85rem;">${drv.is_available ? 'Available' : 'Busy'}</span></td>
+                        <td><button onclick="deleteDriver(${drv.id})" class="btn btn-small btn-danger">Delete</button></td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            list.innerHTML = html;
+        }
+
+        async function loadAmbulancesForModal() {
+            const result = await API.get('/ambulance_management.php?action=list_ambulances');
+            const select = document.getElementById('assignAmbulanceId');
+            
+            if (result.success && result.data) {
+                select.innerHTML = '<option value="">Select Ambulance...</option>';
+                result.data.forEach(amb => {
+                    if (amb.status === 'Available') {
+                        select.innerHTML += `<option value="${amb.id}">${amb.ambulance_number} - ${amb.registration_number}</option>`;
+                    }
+                });
+            }
+        }
+
+        async function loadDriversForModal() {
+            const result = await API.get('/ambulance_management.php?action=list_drivers');
+            const select = document.getElementById('assignDriverId');
+            
+            if (result.success && result.data) {
+                select.innerHTML = '<option value="">Select Driver...</option>';
+                result.data.forEach(drv => {
+                    if (drv.is_available) {
+                        select.innerHTML += `<option value="${drv.id}">${drv.name} - ${drv.phone}</option>`;
+                    }
+                });
+            }
+        }
+
+        async function loadAvailableDrivers() {
+            const result = await API.get('/ambulance_management.php?action=list_drivers');
+            const select = document.getElementById('assignDriverId');
+            
+            if (result.success && result.data) {
+                select.innerHTML = '<option value="">Select Driver...</option>';
+                result.data.forEach(drv => {
+                    if (drv.is_available) {
+                        select.innerHTML += `<option value="${drv.id}">${drv.name} - ${drv.phone}</option>`;
+                    }
+                });
+            }
+        }
+
+        async function populateAmbulanceSelectForDriver() {
+            const result = await API.get('/ambulance_management.php?action=list_ambulances');
+            const select = document.getElementById('assignedAmbulance');
+            
+            if (result.success && result.data) {
+                select.innerHTML = '<option value="">No ambulance</option>';
+                result.data.forEach(amb => {
+                    select.innerHTML += `<option value="${amb.id}">${amb.ambulance_number}</option>`;
+                });
+            }
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'Requested': '#f59e0b',
+                'Assigned': '#3b82f6',
+                'Dispatched': '#8b5cf6',
+                'In_Transit': '#06b6d4',
+                'Arrived': '#10b981',
+                'Completed': '#6b7280',
+                'Cancelled': '#ef4444'
+            };
+            return colors[status] || '#6b7280';
+        }
+
+        function getPriorityEmoji(priority) {
+            const emojis = {
+                'Normal': '🟢',
+                'Urgent': '🟠',
+                'Emergency': '🔴'
+            };
+            return emojis[priority] || '🟢';
+        }
+
+        function openAssignModal(requestId) {
+            document.getElementById('assignRequestId').value = requestId;
+            openModal('assignAmbulanceModal');
+        }
+
+        async function updateAmbulanceStatus(requestId, status) {
+            if (!status) return;
+            
+            const result = await API.put('/ambulances.php?action=status', {
+                request_id: requestId,
+                status: status
+            });
+            
+            if (result.success) {
+                showSuccess(`Status updated to ${status}`);
+                await loadAmbulanceRequests();
+            } else {
+                showError(result.message || 'Failed to update status');
+            }
+        }
+
+        // Add Ambulance Form
+        document.getElementById('addAmbulanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                ambulance_number: document.getElementById('ambulanceNumber').value,
+                registration_number: document.getElementById('registrationNumber').value,
+                capacity: parseInt(document.getElementById('ambulanceCapacity').value) || 2,
+                equipment: document.getElementById('ambulanceEquipment').value,
+                notes: document.getElementById('ambulanceNotes').value
+            };
+            
+            const result = await API.post('/ambulance_management.php?action=add_ambulance', data);
+            
+            if (result.success) {
+                showSuccess('✅ Ambulance added successfully!');
+                closeModal('addAmbulanceModal');
+                e.target.reset();
+                await loadAmbulances();
+                await loadAmbulancesForModal();
+            } else {
+                showError(result.message || 'Failed to add ambulance');
+            }
+        });
+
+        // Add Driver Form
+        document.getElementById('addDriverForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                name: document.getElementById('driverName').value,
+                phone: document.getElementById('driverPhone').value,
+                license_number: document.getElementById('licenseNumber').value,
+                ambulance_id: document.getElementById('assignedAmbulance').value || null
+            };
+            
+            const result = await API.post('/ambulance_management.php?action=add_driver', data);
+            
+            if (result.success) {
+                showSuccess('✅ Driver added successfully!');
+                closeModal('addDriverModal');
+                e.target.reset();
+                await loadDrivers();
+                await loadDriversForModal();
+            } else {
+                showError(result.message || 'Failed to add driver');
+            }
+        });
+
+        // Assign Ambulance Form
+        document.getElementById('assignAmbulanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const requestId = document.getElementById('assignRequestId').value;
+            const ambulanceId = document.getElementById('assignAmbulanceId').value;
+            const driverId = document.getElementById('assignDriverId').value;
+            
+            if (!requestId || !ambulanceId || !driverId) {
+                showError('Please select ambulance and driver');
+                return;
+            }
+            
+            const result = await API.put('/ambulances.php?action=assign', {
+                request_id: parseInt(requestId),
+                ambulance_id: parseInt(ambulanceId),
+                driver_id: parseInt(driverId)
+            });
+            
+            if (result.success) {
+                showSuccess('✅ Ambulance assigned and dispatched successfully!');
+                closeModal('assignAmbulanceModal');
+                e.target.reset();
+                await loadAmbulanceRequests();
+            } else {
+                showError(result.message || 'Failed to assign ambulance');
+            }
+        });
+
+        // Delete functions
+        async function deleteAmbulance(id) {
+            if (!confirm('Are you sure you want to delete this ambulance?')) return;
+            
+            const result = await API.post('/ambulance_management.php?action=delete_ambulance', { id });
+            
+            if (result.success) {
+                showSuccess('✅ Ambulance deleted successfully');
+                await loadAmbulances();
+                await loadAmbulancesForModal();
+            } else {
+                showError(result.message || 'Failed to delete ambulance');
+            }
+        }
+
+        async function deleteDriver(id) {
+            if (!confirm('Are you sure you want to delete this driver?')) return;
+            
+            const result = await API.post('/ambulance_management.php?action=delete_driver', { id });
+            
+            if (result.success) {
+                showSuccess('✅ Driver deleted successfully');
+                await loadDrivers();
+                await loadDriversForModal();
+            } else {
+                showError(result.message || 'Failed to delete driver');
+            }
         }
     </script>
 </body>

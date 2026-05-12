@@ -183,6 +183,61 @@ CREATE TABLE IF NOT EXISTS notification (
     INDEX idx_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Ambulance table
+CREATE TABLE IF NOT EXISTS ambulance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ambulance_number VARCHAR(50) UNIQUE NOT NULL,
+    registration_number VARCHAR(50) UNIQUE NOT NULL,
+    status ENUM('Available', 'Busy', 'Maintenance') DEFAULT 'Available',
+    equipment TEXT NULL,
+    capacity INT DEFAULT 2,
+    notes TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_status (status),
+    INDEX idx_number (ambulance_number)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Ambulance Driver table
+CREATE TABLE IF NOT EXISTS ambulance_driver (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    license_number VARCHAR(50) UNIQUE NOT NULL,
+    ambulance_id INT NULL,
+    is_available TINYINT(1) DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (ambulance_id) REFERENCES ambulance(id) ON DELETE SET NULL,
+    INDEX idx_available (is_available),
+    INDEX idx_ambulance (ambulance_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Ambulance Request table
+CREATE TABLE IF NOT EXISTS ambulance_request (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    ambulance_id INT NULL,
+    driver_id INT NULL,
+    pickup_location VARCHAR(500) NOT NULL,
+    destination_location VARCHAR(500) NOT NULL,
+    reason TEXT NOT NULL,
+    status ENUM('Requested', 'Assigned', 'Dispatched', 'In_Transit', 'Arrived', 'Completed', 'Cancelled') DEFAULT 'Requested',
+    priority ENUM('Normal', 'Urgent', 'Emergency') DEFAULT 'Normal',
+    pickup_time DATETIME NULL,
+    completion_time DATETIME NULL,
+    estimated_arrival_time DATETIME NULL,
+    notes TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (patient_id) REFERENCES patient(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (ambulance_id) REFERENCES ambulance(id) ON DELETE SET NULL,
+    FOREIGN KEY (driver_id) REFERENCES ambulance_driver(id) ON DELETE SET NULL,
+    INDEX idx_patient (patient_id),
+    INDEX idx_status (status),
+    INDEX idx_ambulance (ambulance_id),
+    INDEX idx_driver (driver_id),
+    INDEX idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Insert default admin user (password: admin123)
 -- Password hash generated using PHP password_hash('admin123', PASSWORD_BCRYPT)
 INSERT INTO user (role, email, password_hash, is_active) 
@@ -202,3 +257,16 @@ INSERT INTO medicine (name, generic_name, description) VALUES
 ('Azithromycin 500mg', 'Azithromycin', 'Antibiotic for various infections'),
 ('Pantoprazole 40mg', 'Pantoprazole', 'Proton pump inhibitor'),
 ('Losartan 50mg', 'Losartan', 'Blood pressure medication');
+
+-- Insert sample ambulances
+INSERT INTO ambulance (ambulance_number, registration_number, status, equipment, capacity) VALUES
+('AMB-001', 'DH-01-AB-0001', 'Available', 'Oxygen, Stretcher, First Aid Kit, Defibrillator, Monitor', 2),
+('AMB-002', 'DH-01-AB-0002', 'Available', 'Oxygen, Stretcher, First Aid Kit, Suction Device', 2),
+('AMB-003', 'DH-01-AB-0003', 'Available', 'Oxygen, Stretcher, First Aid Kit, Defibrillator', 2);
+
+-- Insert sample ambulance drivers
+INSERT INTO ambulance_driver (name, phone, license_number, ambulance_id, is_available) VALUES
+('Ahmed Khan', '01712345678', 'DL0012345', 1, 1),
+('Karim Hassan', '01812345678', 'DL0012346', 2, 1),
+('Fatima Ali', '01912345678', 'DL0012347', 3, 1),
+('Rashed Ahmad', '01612345678', 'DL0012348', NULL, 1);

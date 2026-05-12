@@ -553,7 +553,7 @@
                         html += `<h4>${sanitizeHTML(medName)}</h4>`;
                         html += '<table style="width:100%;"><thead><tr><th>Shop</th><th>Stock</th><th>Price</th><th>Action</th></tr></thead><tbody>';
                         availability[midStr].forEach(s => {
-                            html += `<tr><td>${sanitizeHTML(s.shop_name)}</td><td>${s.stock_qty}</td><td>₹${s.price.toFixed(2)}</td><td><button class="btn btn-small btn-primary" onclick="orderFromShop(${s.shop_id}, ${mid})">Order (COD)</button></td></tr>`;
+                            html += `<tr><td>${sanitizeHTML(s.shop_name)}</td><td>${s.stock_qty}</td><td>৳${s.price.toFixed(2)}</td><td><button class="btn btn-small btn-primary" onclick="orderFromShop(${s.shop_id}, ${mid})">Order (COD)</button></td></tr>`;
                         });
                         html += '</tbody></table>';
                     }

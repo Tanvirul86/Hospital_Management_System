@@ -2,7 +2,7 @@
 
 // API Helper Functions
 const API = {
-    baseUrl: '/Hospital/api',
+    baseUrl: '/api',
     
     async request(endpoint, options = {}) {
         try {
@@ -151,7 +151,7 @@ function formatDateTime(dateTimeString) {
 
 // Format currency
 function formatCurrency(amount) {
-    return '₹' + parseFloat(amount).toFixed(2);
+    return '৳' + parseFloat(amount).toFixed(2);
 }
 
 // Status badge helper
@@ -197,7 +197,7 @@ async function checkSession() {
 async function logout() {
     const result = await API.post('/auth.php?action=logout');
     if (result.success) {
-        window.location.href = '/Hospital/index.php';
+        window.location.href = '/index.php';
     }
 }
 

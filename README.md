@@ -34,6 +34,7 @@ A complete Hospital Management System built with PHP, MySQL, and vanilla JavaScr
 - ✅ Order medicines from prescriptions (Cash on Delivery)
 - ✅ Download lab reports
 - ✅ Payment option for completed appointments (৳1,000 fixed fee)
+- ✅ 🚑 **Request Ambulance Service** (Normal, Urgent, Emergency priority)
 - ✅ Receive notifications
 
 ### 👨‍💼 For Admin
@@ -43,6 +44,8 @@ A complete Hospital Management System built with PHP, MySQL, and vanilla JavaScr
 - ✅ Upload lab reports for patients
 - ✅ View all doctors and patients
 - ✅ Monitor appointments and orders
+- ✅ 🚑 **Manage Ambulance Fleet** (vehicles & drivers)
+- ✅ 🚑 **Manage Ambulance Requests** (assign, track, update status)
 
 ---
 
@@ -75,9 +78,15 @@ A complete Hospital Management System built with PHP, MySQL, and vanilla JavaScr
 
 ### Step 3: Setup Database
 
-#### Option A: Using Setup Wizard (Recommended)
-1. Open browser: `http://localhost/Hospital/setup.php`
-2. Follow the setup wizard:
+#### Option A: Using Setup Wizard (Recommended - Easiest!)
+1. Open browser: `http://localhost/Hospital/setup_database.php`
+2. Follow the on-screen wizard:
+   - Click "Check Setup" to verify MySQL
+   - Click "Create Database & Tables"
+   - Wait for success message
+3. Done! Database is ready ✅
+
+#### Option B: Using phpMyAdmin
    - Database configuration
    - Admin account creation
    - Sample data (optional)

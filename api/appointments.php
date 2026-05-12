@@ -120,7 +120,7 @@ function get_appointments() {
                 $params[] = $status;
             }
             
-            $query .= " ORDER BY a.requested_datetime DESC";
+            $query .= " ORDER BY a.created_at DESC, a.id DESC";
             
             $stmt = $pdo->prepare($query);
             $stmt->execute($params);
@@ -139,7 +139,7 @@ function get_appointments() {
                 $params[] = $status;
             }
             
-            $query .= " ORDER BY a.requested_datetime DESC";
+            $query .= " ORDER BY a.created_at DESC, a.id DESC";
             
             $stmt = $pdo->prepare($query);
             $stmt->execute($params);
@@ -160,7 +160,7 @@ function get_appointments() {
                 $params[] = $status;
             }
             
-            $query .= " ORDER BY a.created_at DESC";
+            $query .= " ORDER BY a.created_at DESC, a.id DESC";
             
             $stmt = $pdo->prepare($query);
             $stmt->execute($params);

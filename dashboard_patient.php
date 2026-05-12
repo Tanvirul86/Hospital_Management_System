@@ -54,6 +54,7 @@
                 <button class="tab" onclick="showTab('prescriptions')">Prescriptions</button>
                 <button class="tab" onclick="showTab('lab-reports')">Lab Reports</button>
                 <button class="tab" onclick="showTab('orders')">Orders</button>
+                <button class="tab" onclick="showTab('ambulance')">🚑 Ambulance</button>
             </div>
 
             <!-- Appointments Tab -->
@@ -83,6 +84,17 @@
             <div id="orders-tab" class="tab-content">
                 <h3>My Medicine Orders</h3>
                 <div id="ordersList">Loading...</div>
+            </div>
+
+            <!-- Ambulance Tab -->
+            <div id="ambulance-tab" class="tab-content">
+                <div class="d-flex justify-between align-center mb-2">
+                    <h3>🚑 Ambulance Service</h3>
+                    <button onclick="openModal('requestAmbulanceModal')" class="btn btn-primary">
+                        Request Ambulance
+                    </button>
+                </div>
+                <div id="ambulanceRequestsList">Loading...</div>
             </div>
         </div>
     </div>
@@ -194,6 +206,44 @@
         </div>
     </div>
 
+    <!-- Request Ambulance Modal -->
+    <div id="requestAmbulanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🚑 Request Ambulance</h2>
+                <button class="modal-close" onclick="closeModal('requestAmbulanceModal')">&times;</button>
+            </div>
+            <form id="requestAmbulanceForm">
+                <div class="form-group">
+                    <label for="ambulancePriority">🚨 Priority Level *</label>
+                    <select id="ambulancePriority" required>
+                        <option value="">Select Priority...</option>
+                        <option value="Normal">Normal - Standard Service</option>
+                        <option value="Urgent">Urgent - High Priority</option>
+                        <option value="Emergency">Emergency - Critical</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="pickupLocation">📍 Pickup Location *</label>
+                    <input type="text" id="pickupLocation" placeholder="Enter pickup location" required>
+                    <small style="color: var(--text-light);">Where should the ambulance pick you up?</small>
+                </div>
+                <div class="form-group">
+                    <label for="destinationLocation">🏥 Destination Location *</label>
+                    <input type="text" id="destinationLocation" placeholder="Enter destination" required>
+                    <small style="color: var(--text-light);">Where should we take you?</small>
+                </div>
+                <div class="form-group">
+                    <label for="ambulanceReason">📝 Reason for Ambulance *</label>
+                    <textarea id="ambulanceReason" placeholder="Please describe your medical situation or reason..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    📤 Request Ambulance
+                </button>
+            </form>
+        </div>
+    </div>
+
     <script src="assets/js/common.js"></script>
     <script>
         let currentUser = null;
@@ -224,7 +274,8 @@
                 loadAppointments(),
                 loadPrescriptions(),
                 loadLabReports(),
-                loadOrders()
+                loadOrders(),
+                loadAmbulanceRequests()
             ]);
         }
 
@@ -663,6 +714,105 @@
             
             // Reload appointments to update the button
             loadAppointments();
+        }
+
+        // Ambulance Service Functions
+        async function loadAmbulanceRequests() {
+            const result = await API.get('/ambulances.php');
+            const list = document.getElementById('ambulanceRequestsList');
+            
+            if (!result.success || !result.data || result.data.length === 0) {
+                list.innerHTML = '<p>No ambulance requests yet.</p>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>Status</th><th>Priority</th><th>Pickup</th><th>Destination</th><th>Requested</th><th>Actions</th></tr></thead><tbody>';
+            
+            result.data.forEach(req => {
+                const statusColor = getStatusColor(req.status);
+                const priorityEmoji = getPriorityEmoji(req.priority);
+                const requestedTime = formatDate(req.created_at);
+                
+                let actionButton = '';
+                if (req.status === 'Requested' || req.status === 'Assigned') {
+                    actionButton = `<button onclick="cancelAmbulanceRequest(${req.id})" class="btn btn-small btn-danger">Cancel</button>`;
+                } else {
+                    actionButton = `<span style="color: var(--text-light);">-</span>`;
+                }
+                
+                html += `
+                    <tr>
+                        <td><span style="background: ${statusColor}; padding: 0.25rem 0.75rem; border-radius: 20px; color: white; font-size: 0.85rem; font-weight: 600;">${req.status}</span></td>
+                        <td>${priorityEmoji} ${req.priority}</td>
+                        <td>${sanitizeHTML(req.pickup_location)}</td>
+                        <td>${sanitizeHTML(req.destination_location)}</td>
+                        <td>${requestedTime}</td>
+                        <td>${actionButton}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            list.innerHTML = html;
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'Requested': '#f59e0b',
+                'Assigned': '#3b82f6',
+                'Dispatched': '#8b5cf6',
+                'In_Transit': '#06b6d4',
+                'Arrived': '#10b981',
+                'Completed': '#6b7280',
+                'Cancelled': '#ef4444'
+            };
+            return colors[status] || '#6b7280';
+        }
+
+        function getPriorityEmoji(priority) {
+            const emojis = {
+                'Normal': '🟢',
+                'Urgent': '🟠',
+                'Emergency': '🔴'
+            };
+            return emojis[priority] || '🟢';
+        }
+
+        document.getElementById('requestAmbulanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                pickup_location: document.getElementById('pickupLocation').value,
+                destination_location: document.getElementById('destinationLocation').value,
+                reason: document.getElementById('ambulanceReason').value,
+                priority: document.getElementById('ambulancePriority').value
+            };
+            
+            const result = await API.post('/ambulances.php', data);
+            
+            if (result.success) {
+                showSuccess('✅ Ambulance request submitted successfully! Your request ID: #' + result.data.request_id);
+                closeModal('requestAmbulanceModal');
+                e.target.reset();
+                await loadAmbulanceRequests();
+            } else {
+                showError(result.message || 'Failed to request ambulance');
+            }
+        });
+
+        async function cancelAmbulanceRequest(requestId) {
+            if (!confirm('Are you sure you want to cancel this ambulance request?')) {
+                return;
+            }
+            
+            const result = await API.put('/ambulances.php?action=cancel', { request_id: requestId });
+            
+            if (result.success) {
+                showSuccess('✅ Ambulance request cancelled successfully');
+                await loadAmbulanceRequests();
+            } else {
+                showError(result.message || 'Failed to cancel request');
+            }
         }
     </script>
 </body>

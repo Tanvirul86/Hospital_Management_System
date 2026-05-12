@@ -138,7 +138,7 @@
         </div>
     </div>
     
-    <script src="assets/js/common.js"></script>
+    <script src="assets/js/common.js?v=3"></script>
     <script>
         // Show/hide "Other" specialization text input
         document.getElementById('specialization').addEventListener('change', function() {
